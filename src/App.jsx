@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
+import AccountSection from './components/AccountSection.jsx'
 import BookingSection from './components/BookingSection.jsx'
 import DestinationModal from './components/DestinationModal.jsx'
 import NotFoundPage from './components/NotFoundPage.jsx'
 import PlaceCard from './components/PlaceCard.jsx'
+import { listDestinations } from './services/supabaseData.js'
+import { getSupabaseClient } from './lib/supabase.js'
 import {
   categories,
   places,
   readStoredArray,
   recommendedRoutes,
-  reservationStorageKey,
   routeStorageKey,
 } from './data/places.js'
 
@@ -19,6 +21,8 @@ function App() {
   const isHomePage = location.pathname === '/'
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('Todos')
+  const [catalog, setCatalog] = useState(places)
+  const [catalogLoading, setCatalogLoading] = useState(true)
   const [initialRoute] = useState(() => {
     try {
       return {
@@ -35,9 +39,39 @@ function App() {
   const [notice, setNotice] = useState(initialRoute.error)
   const [selectedPlace, setSelectedPlace] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [authState, setAuthState] = useState({ ready: false, session: null, error: '' })
   const plannerRef = useRef(null)
   const searchRef = useRef(null)
   const closeModal = useCallback(() => setSelectedPlace(null), [])
+
+  useEffect(() => {
+    try {
+      const { data } = getSupabaseClient().auth.onAuthStateChange((_event, session) => {
+        setAuthState({ ready: true, session, error: '' })
+      })
+      return () => data.subscription.unsubscribe()
+    } catch {
+      setAuthState({ ready: true, session: null, error: 'Falta configurar la conexión con Supabase.' })
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    listDestinations()
+      .then((remotePlaces) => {
+        if (!cancelled && remotePlaces.length > 0) setCatalog(remotePlaces)
+      })
+      .catch((error) => {
+        console.error('No se pudo cargar el catálogo remoto.', error)
+        if (!cancelled) setNotice('No pudimos actualizar el catálogo; se muestran datos locales de respaldo.')
+      })
+      .finally(() => {
+        if (!cancelled) setCatalogLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -61,12 +95,12 @@ function App() {
 
   const filteredPlaces = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return places.filter((place) => {
+    return catalog.filter((place) => {
       const matchesCategory = activeCategory === 'Todos' || place.category === activeCategory
       const searchableText = `${place.name} ${place.category} ${place.location} ${place.description}`.toLowerCase()
       return matchesCategory && (!term || searchableText.includes(term))
     })
-  }, [activeCategory, search])
+  }, [activeCategory, search, catalog])
 
   function addToRoute(name) {
     if (route.includes(name)) {
@@ -146,6 +180,7 @@ function App() {
         <div><p className="eyebrow">PARA EMPEZAR</p><h2>Lugares destacados</h2><p>Explora destinos, consulta sus datos y agrégalos a tu recorrido.</p></div>
       </div>
       {searchSection}
+      {catalogLoading && <p className="search-message" aria-live="polite">Actualizando destinos desde Supabase...</p>}
       <div className="cards">
         {filteredPlaces.map((place) => (
           <PlaceCard key={place.name} place={place} onInfo={setSelectedPlace} onAdd={addToRoute} />
@@ -183,6 +218,7 @@ function App() {
         <nav className="nav" aria-label="Navegación principal">
           <Link className="logo" to="/#inicio">Descubre<span>Cochabamba</span></Link>
           <div className={`nav-links${menuOpen ? ' show' : ''}`}>
+            <Link to="/cuenta" onClick={() => setMenuOpen(false)}>{authState.session ? 'Mi cuenta' : 'Iniciar sesión'}</Link>
             <Link to="/#lugares" onClick={() => setMenuOpen(false)}>Lugares</Link><Link to="/#categorias" onClick={() => setMenuOpen(false)}>Categorías</Link><Link to="/#planifica" onClick={() => setMenuOpen(false)}>Planifica</Link><Link to="/#reservas" onClick={() => setMenuOpen(false)}>Reservas</Link>
           </div>
           <button className="menu-btn" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} type="button">☰</button>
@@ -199,11 +235,12 @@ function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection /></>} />
+          <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} catalogLoading={catalogLoading} /></>} />
           <Route path="/lugares" element={<>{categoriesSection}{placesSection}</>} />
           <Route path="/categorias" element={<>{categoriesSection}{placesSection}</>} />
           <Route path="/planifica" element={<>{plannerSection}{recommendationsSection}</>} />
-          <Route path="/reservas" element={<BookingSection />} />
+          <Route path="/reservas" element={<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} catalogLoading={catalogLoading} />} />
+          <Route path="/cuenta" element={<AccountSection key={authState.session?.user.id ?? 'visitor'} session={authState.session} ready={authState.ready} authError={authState.error} />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

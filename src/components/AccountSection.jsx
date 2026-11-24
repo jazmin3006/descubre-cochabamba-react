@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { getSupabaseClient } from '../lib/supabase.js'
+
+export default function AccountSection({ session, ready, authError }) {
+  const navigate = useNavigate()
+  const [register, setRegister] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [reservations, setReservations] = useState(null)
+  const [historyError, setHistoryError] = useState(false)
+  const userId = session?.user.id
+
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    async function loadHistory() {
+      try {
+        const { data, error } = await getSupabaseClient().from('reservations')
+          .select('code,reservation_date,reservation_time,people,destinations(name)')
+          .order('reservation_date', { ascending: false })
+        if (error) throw error
+        if (active) setReservations(data ?? [])
+      } catch {
+        if (active) setHistoryError(true)
+      }
+    }
+    loadHistory()
+    return () => { active = false }
+  }, [userId])
+
+  async function submit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const credentials = { email: data.get('email').trim(), password: data.get('password') }
+    setMessage('')
+    setBusy(true)
+    try {
+      const { auth } = getSupabaseClient()
+      const result = register
+        ? await auth.signUp({ ...credentials, options: {
+          emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+        } })
+        : await auth.signInWithPassword(credentials)
+      if (result.error) throw result.error
+      form.reset()
+      if (register && !result.data.session) setMessage('Revisa tu correo para confirmar tu cuenta.')
+      else navigate('/reservas')
+    } catch (error) {
+      if (error.code === 'email_not_confirmed') {
+        setMessage('Confirma tu correo antes de iniciar sesión. Revisa también la carpeta de spam.')
+      } else if (error.code === 'invalid_credentials' || error.status === 400) {
+        setMessage('Correo o contraseña incorrectos. Si aún no tienes cuenta, selecciona «Crear una cuenta».')
+      } else {
+        setMessage('No pudimos completar la solicitud. Revisa tus datos e inténtalo de nuevo.')
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function signOut() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const { error } = await getSupabaseClient().auth.signOut({ scope: 'local' })
+      if (error) throw error
+    } catch {
+      setMessage('No pudimos cerrar la sesión. Inténtalo de nuevo.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="booking-section" id="cuenta">
+      <div className="section booking-inner">
+        <div className="section-heading"><div><h2>{session ? 'Mi cuenta' : register ? 'Crear cuenta' : 'Iniciar sesión'}</h2></div></div>
+        {authError ? <p role="alert">{authError}</p> : !ready ? <p role="status">Comprobando sesión…</p> : session ? (
+          <div className="booking-form">
+            <p>{session.user.email}</p>
+            <button className="btn primary" type="button" disabled={busy} onClick={signOut}>Cerrar sesión</button>
+            <h3>Mis reservas</h3>
+            {historyError ? <p role="alert">No se pudieron consultar tus reservas.</p> : reservations === null ? (
+              <p role="status">Cargando reservas…</p>
+            ) : reservations.length === 0 ? <p>Aún no tienes reservas.</p> : (
+              <ul>{reservations.map((item) => (
+                <li key={item.code}>{item.destinations?.name ?? 'Destino'} · {item.reservation_date} · {item.reservation_time.slice(0, 5)} · {item.people} personas · {item.code}</li>
+              ))}</ul>
+            )}
+          </div>
+        ) : (
+          <form className="booking-form" onSubmit={submit}>
+            <div className="form-grid">
+              <div className="field"><label htmlFor="accountEmail">Correo electrónico</label><input id="accountEmail" name="email" type="email" autoComplete="email" required /></div>
+              <div className="field"><label htmlFor="accountPassword">Contraseña</label><input key={register} id="accountPassword" name="password" type="password" minLength={register ? 8 : undefined} autoComplete={register ? 'new-password' : 'current-password'} required /></div>
+            </div>
+            <div className="booking-summary">
+              <button className="btn primary" disabled={busy}>{busy ? 'Procesando…' : register ? 'Registrarme' : 'Entrar'}</button>
+              <button className="btn" type="button" disabled={busy} onClick={() => { setRegister(!register); setMessage('') }}>
+                {register ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+              </button>
+            </div>
+          </form>
+        )}
+        {message && <p role="status">{message}</p>}
+      </div>
+    </section>
+  )
+}
