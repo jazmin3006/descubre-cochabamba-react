@@ -9,6 +9,7 @@ function PlacePhoto({ place, modal }) {
   const [failedSources, setFailedSources] = useState([])
   const catalogImage = places.find((item) => item.name === place.name)?.image
   const source = [place.image, catalogImage].find((url) => url && !failedSources.includes(url))
+  const markFailed = () => setFailedSources((failed) => [...failed, source])
 
   return (
     <div className={`place-image${modal ? ' modal-image' : ''}${source ? '' : ' image-error'}`}>
@@ -17,7 +18,10 @@ function PlacePhoto({ place, modal }) {
           src={source}
           alt={`Fotografía de ${place.name}`}
           loading={modal ? 'eager' : 'lazy'}
-          onError={() => setFailedSources((failed) => [...failed, source])}
+          onError={markFailed}
+          onLoad={({ currentTarget }) => {
+            if (currentTarget.naturalWidth <= 1 || currentTarget.naturalHeight <= 1) markFailed()
+          }}
         />
       )}
       {!source && <span aria-hidden="true">{place.name}</span>}
