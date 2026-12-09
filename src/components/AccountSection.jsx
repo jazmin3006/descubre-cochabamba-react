@@ -25,6 +25,10 @@ export default function AccountSection({ session, ready, authError, recoveringPa
   const userId = recoveringPassword ? null : session?.user.id
   const heading = recoveringPassword ? 'Crea una nueva contraseña' : session ? 'Mi cuenta'
     : forgotPassword ? 'Recupera tu contraseña' : register ? 'Crear cuenta' : 'Iniciar sesión'
+  const instructions = recoveringPassword ? 'Elige una contraseña nueva de al menos 8 caracteres.'
+    : forgotPassword ? 'Escribe el correo de tu cuenta para recibir un enlace de recuperación.'
+      : register ? 'Si es tu primera vez, crea tu cuenta y confirma tu correo antes de iniciar sesión.'
+        : 'Si ya tienes una cuenta, usa tu correo y contraseña.'
 
   useEffect(() => {
     if (!userId) return
@@ -60,7 +64,7 @@ export default function AccountSection({ session, ready, authError, recoveringPa
         : await auth.signInWithPassword(credentials)
       if (result.error) throw result.error
       form.reset()
-      if (register && !result.data.session) setMessage('Revisa tu correo para confirmar tu cuenta.')
+      if (register && !result.data.session) setMessage('Revisa tu correo y abre el enlace de confirmación. Después, vuelve al sitio y selecciona «Iniciar sesión».')
       else navigate('/reservas')
     } catch (error) {
       const mailError = emailRequestError(error)
@@ -130,7 +134,12 @@ export default function AccountSection({ session, ready, authError, recoveringPa
   return (
     <section className="booking-section" id="cuenta">
       <div className="section booking-inner">
-        <div className="section-heading"><div><h2>{heading}</h2></div></div>
+        <div className="section-heading">
+          <div>
+            <h2>{heading}</h2>
+            {ready && !authError && (!session || recoveringPassword) && <p>{instructions}</p>}
+          </div>
+        </div>
         {authError ? <p role="alert">{authError}</p> : !ready ? <p role="status">Comprobando sesión…</p> : session && !recoveringPassword ? (
           <div className="booking-form">
             {state?.passwordUpdated && <p role="status">Tu contraseña se actualizó.</p>}
@@ -148,10 +157,10 @@ export default function AccountSection({ session, ready, authError, recoveringPa
         ) : (
           <form className="booking-form" onSubmit={forgotPassword || recoveringPassword ? recoverPassword : submit}>
             <div className="form-grid">
-              {!recoveringPassword && <div className="field"><label htmlFor="accountEmail">Correo electrónico</label><input id="accountEmail" name="email" type="email" autoComplete="email" required /></div>}
+              {!recoveringPassword && <div className="field"><label htmlFor="accountEmail">Correo electrónico</label><input id="accountEmail" name="email" type="email" autoComplete={forgotPassword ? 'email' : 'username'} required /></div>}
               {!forgotPassword && (
                 <div className="field">
-                  <label htmlFor="accountPassword">{recoveringPassword ? 'Nueva contraseña' : 'Contraseña'}</label>
+                  <label htmlFor="accountPassword">{register || recoveringPassword ? 'Nueva contraseña (mínimo 8 caracteres)' : 'Contraseña'}</label>
                   <div className="password-field">
                     <input key={register} id="accountPassword" name="password" type={showPassword ? 'text' : 'password'}
                       minLength={register || recoveringPassword ? 8 : undefined}
@@ -170,16 +179,16 @@ export default function AccountSection({ session, ready, authError, recoveringPa
             )}
             <div className="booking-summary">
               <button className="btn primary" disabled={busy}>
-                {busy ? 'Procesando…' : recoveringPassword ? 'Guardar contraseña' : forgotPassword ? 'Enviar enlace' : register ? 'Registrarme' : 'Entrar'}
+                {busy ? 'Procesando…' : recoveringPassword ? 'Guardar contraseña' : forgotPassword ? 'Enviar enlace' : register ? 'Crear mi cuenta' : 'Iniciar sesión'}
               </button>
               {!recoveringPassword && (
-                <button className="btn" type="button" disabled={busy} onClick={() => {
+                <button className="btn secondary" type="button" disabled={busy} onClick={() => {
                   setRegister(!register && !forgotPassword)
                   setForgotPassword(false)
                   setShowPassword(false)
                   setMessage('')
                 }}>
-                  {forgotPassword ? 'Volver a iniciar sesión' : register ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+                  {forgotPassword || register ? 'Volver a iniciar sesión' : 'Crear una cuenta'}
                 </button>
               )}
             </div>

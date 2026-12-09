@@ -42,6 +42,15 @@ Si la instalación admite `--linked`, usarlo en lugar de `--remote`. Comprobar e
 
 Abrir **Mi cuenta**, registrarse con un correo propio de prueba, confirmar el correo si el proyecto lo requiere e iniciar sesión. Crear una solicitud y volver a Mi cuenta para comprobar el historial tras recargar. Repetir con otra cuenta para verificar el aislamiento. Revisar los eventos de Supabase Auth en el panel del proyecto. La integración usa la auditoría propia de Auth y carece de una tabla pública de credenciales o sesiones.
 
+### Correo para evaluadores y visitantes
+
+1. Obtén una dirección de remitente verificada y las credenciales SMTP de un proveedor de correo transaccional.
+2. En el proyecto de Supabase, abre **Authentication → Emails → SMTP Settings**, activa el SMTP personalizado y completa el remitente, servidor, puerto, usuario y contraseña. Guarda las credenciales solo en el panel.
+3. Comprueba en **URL Configuration** que está autorizada la [URL pública del proyecto](https://jazmin3006.github.io/descubre-cochabamba-react/) con su barra final. Mantén activa la confirmación de correo.
+4. Prueba el registro y la recuperación con un correo externo al equipo del proyecto. Luego inicia sesión y verifica una reserva en **Mis reservas**.
+
+Para una evaluación con fecha fija, prepara una cuenta de prueba dedicada, comprueba su acceso desde una ventana privada y entrega sus datos por un canal privado. Así el evaluador puede pulsar **Iniciar sesión** y probar las reservas sin solicitar un correo durante la evaluación. Consulta la [guía de correo de Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## Archivos modificados
 
 - `src/App.jsx` y `src/components/AccountSection.jsx` integran navegación, sesión e historial.
