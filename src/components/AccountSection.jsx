@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getSupabaseClient } from '../lib/supabase.js'
 
+function emailRequestError(error) {
+  if (error.code === 'over_email_send_rate_limit') {
+    return 'Se alcanzó el límite de correos. Espera una hora antes de volver a solicitar el enlace.'
+  }
+  if (error.code === 'email_address_not_authorized') {
+    return 'El servicio de correo de este sitio aún no puede enviar enlaces a esta dirección.'
+  }
+  return ''
+}
+
 export default function AccountSection({ session, ready, authError, recoveringPassword = false, onPasswordUpdated }) {
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -53,10 +63,19 @@ export default function AccountSection({ session, ready, authError, recoveringPa
       if (register && !result.data.session) setMessage('Revisa tu correo para confirmar tu cuenta.')
       else navigate('/reservas')
     } catch (error) {
-      if (error.code === 'email_not_confirmed') {
+      const mailError = emailRequestError(error)
+      if (mailError) {
+        setMessage(mailError)
+      } else if (error.code === 'email_not_confirmed') {
         setMessage('Confirma tu correo antes de iniciar sesión. Revisa también la carpeta de spam.')
-      } else if (error.code === 'invalid_credentials' || error.status === 400) {
+      } else if (error.code === 'invalid_credentials') {
         setMessage('Correo o contraseña incorrectos. Si aún no tienes cuenta, selecciona «Crear una cuenta».')
+      } else if (error.code === 'user_already_exists' || error.code === 'email_exists') {
+        setMessage('Ya hay una cuenta con ese correo. Vuelve a iniciar sesión o recupera tu contraseña.')
+      } else if (error.code === 'weak_password') {
+        setMessage('Elige una contraseña más segura que combine letras y números.')
+      } else if (error.status === 429) {
+        setMessage('Hubo demasiados intentos. Espera unos minutos y vuelve a intentarlo.')
       } else {
         setMessage('No pudimos completar la solicitud. Revisa tus datos e inténtalo de nuevo.')
       }
@@ -84,9 +103,12 @@ export default function AccountSection({ session, ready, authError, recoveringPa
         setMessage('Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.')
       }
     } catch (error) {
-      setMessage(error.code === 'same_password' ? 'Elige una contraseña distinta de la anterior.'
-        : recoveringPassword ? 'No pudimos guardar la contraseña. Si el enlace venció, solicita uno nuevo.'
-          : 'No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.')
+      if (recoveringPassword) {
+        setMessage(error.code === 'same_password' ? 'Elige una contraseña distinta de la anterior.'
+          : 'No pudimos guardar la contraseña. Si el enlace venció, solicita uno nuevo.')
+      } else {
+        setMessage(emailRequestError(error) || 'No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.')
+      }
     } finally {
       setBusy(false)
     }
