@@ -18,7 +18,6 @@ import {
 
 function App() {
   const location = useLocation()
-  const isHomePage = location.pathname === '/'
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('Todos')
   const [catalog, setCatalog] = useState(places)
@@ -40,14 +39,18 @@ function App() {
   const [selectedPlace, setSelectedPlace] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [authState, setAuthState] = useState({ ready: false, session: null, error: '' })
+  const [recoveringPassword, setRecoveringPassword] = useState(false)
+  const isHomePage = location.pathname === '/' && !recoveringPassword
   const plannerRef = useRef(null)
   const searchRef = useRef(null)
   const closeModal = useCallback(() => setSelectedPlace(null), [])
 
   useEffect(() => {
     try {
-      const { data } = getSupabaseClient().auth.onAuthStateChange((_event, session) => {
+      const { data } = getSupabaseClient().auth.onAuthStateChange((event, session) => {
         setAuthState({ ready: true, session, error: '' })
+        if (event === 'PASSWORD_RECOVERY') setRecoveringPassword(true)
+        if (event === 'SIGNED_OUT') setRecoveringPassword(false)
       })
       return () => data.subscription.unsubscribe()
     } catch {
@@ -247,7 +250,10 @@ function App() {
       </header>
 
       <main>
-        <Routes>
+        {recoveringPassword ? (
+          <AccountSection session={authState.session} ready={authState.ready} authError={authState.error}
+            recoveringPassword onPasswordUpdated={() => setRecoveringPassword(false)} />
+        ) : <Routes>
           <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} authReady={authState.ready} catalogLoading={catalogLoading} /></>} />
           <Route path="/lugares" element={<>{categoriesSection}{placesSection}</>} />
           <Route path="/categorias" element={<>{categoriesSection}{placesSection}</>} />
@@ -255,7 +261,7 @@ function App() {
           <Route path="/reservas" element={<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} authReady={authState.ready} catalogLoading={catalogLoading} />} />
           <Route path="/cuenta" element={<AccountSection key={authState.session?.user.id ?? 'visitor'} session={authState.session} ready={authState.ready} authError={authState.error} />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        </Routes>}
       </main>
 
       <footer><div><strong>Descubre Cochabamba</strong><p>Una guía digital para conocer, planificar y disfrutar la Llajta.</p></div><div className="footer-links"><Link to="/#inicio">Inicio</Link><Link to="/#lugares">Lugares</Link><Link to="/#categorias">Categorías</Link><Link to="/#planifica">Planifica</Link><Link to="/#reservas">Reservas</Link></div><p>© 2026 · Proyecto académico</p></footer>
