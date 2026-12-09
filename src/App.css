@@ -580,9 +580,21 @@ select {
 
 .route-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding-top: 14px;
+}
+
+.route-booking-hint {
+  margin: 8px 0 0;
+  text-align: right;
+  font-size: 14px;
+}
+
+.route-booking-hint a {
+  color: var(--green);
+  text-decoration: underline;
 }
 
 .booking-section {

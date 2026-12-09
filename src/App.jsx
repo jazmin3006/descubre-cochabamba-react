@@ -129,7 +129,10 @@ function App() {
     plannerRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const resultMessage = notice || (search.trim() ? `${filteredPlaces.length} destino(s) encontrado(s).` : '')
+  const resultCount = filteredPlaces.length
+  const resultLabel = resultCount === 1 ? 'destino encontrado' : 'destinos encontrados'
+  const resultMessage = notice || (search.trim() ? `${resultCount} ${resultLabel}` : '')
+  const showBookingHint = authState.ready && !authState.session
   const searchSection = (
     <section className="search-section" aria-label="Buscar destinos">
       <div className="search-box">
@@ -207,7 +210,17 @@ function App() {
         <div className="route-list" aria-live="polite">
           {route.length === 0 ? <p className="empty-route">Todavía no agregaste lugares.</p> : route.map((name, index) => <div className="route-item" key={name}><span><b>{index + 1}</b>{name}</span><button onClick={() => removeFromRoute(name)} aria-label={`Quitar ${name}`} type="button">×</button></div>)}
         </div>
-        <div className="route-actions"><button className="btn secondary" onClick={clearRoute} type="button">Limpiar</button><Link className="btn primary" to="/reservas">Reservar experiencia</Link></div>
+        <div className="route-actions">
+          <button className="btn secondary" onClick={clearRoute} type="button">Limpiar</button>
+          <Link className="btn primary" to="/reservas" aria-describedby={showBookingHint ? 'route-booking-hint' : undefined}>
+            Reservar experiencia
+          </Link>
+        </div>
+        {showBookingHint && (
+          <p className="route-booking-hint" id="route-booking-hint">
+            <Link to="/cuenta">Inicia sesión</Link> para solicitar una reserva.
+          </p>
+        )}
       </div>
     </section>
   )
