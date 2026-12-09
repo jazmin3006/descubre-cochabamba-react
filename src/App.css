@@ -615,6 +615,22 @@ select {
   box-shadow: 0 10px 30px rgba(21, 47, 39, .07);
 }
 
+.booking-fields {
+  position: relative;
+}
+
+.booking-fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.booking-fields-link {
+  position: absolute;
+  inset: 0;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

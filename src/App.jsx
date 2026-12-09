@@ -248,11 +248,11 @@ function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} catalogLoading={catalogLoading} /></>} />
+          <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} authReady={authState.ready} catalogLoading={catalogLoading} /></>} />
           <Route path="/lugares" element={<>{categoriesSection}{placesSection}</>} />
           <Route path="/categorias" element={<>{categoriesSection}{placesSection}</>} />
           <Route path="/planifica" element={<>{plannerSection}{recommendationsSection}</>} />
-          <Route path="/reservas" element={<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} catalogLoading={catalogLoading} />} />
+          <Route path="/reservas" element={<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} authReady={authState.ready} catalogLoading={catalogLoading} />} />
           <Route path="/cuenta" element={<AccountSection key={authState.session?.user.id ?? 'visitor'} session={authState.session} ready={authState.ready} authError={authState.error} />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

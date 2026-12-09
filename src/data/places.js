@@ -1,3 +1,5 @@
+import palacioPortalesImage from '../assets/palacio-portales.jpg'
+
 export const places = [
   {
     name: 'Cristo de la Concordia',
@@ -26,7 +28,7 @@ export const places = [
     time: '1–2 horas',
     price: 'Consultar tarifa de visita',
     rating: '4.7',
-    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoEfQmuvgnxX4LzWQCqqGa-9xbT1VPB6s1mN3lmrhbwQ&s=10',
+    image: palacioPortalesImage,
     description: 'Edificio patrimonial reconocido por su arquitectura, jardines y valor cultural. Una visita recomendada para conocer parte de la historia de la ciudad.',
   },
   {
