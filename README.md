@@ -1,39 +1,39 @@
 # Descubre Cochabamba
 
-Aplicación turística de una sola página construida con React y Vite. Las vistas se navegan en el cliente con React Router; el recorrido y las reservas se guardan en `localStorage` del navegador.
+Aplicación turística con React, Vite y Supabase. Permite explorar destinos, armar un recorrido y solicitar reservas. El recorrido se conserva en el navegador. El catálogo, las cuentas y las reservas se gestionan en Supabase.
 
-## Requisitos y comandos
+- [Sitio público](https://jazmin3006.github.io/descubre-cochabamba-react/)
+- [Versiones de GitHub](https://github.com/jazmin3006/descubre-cochabamba-react/releases)
+- [Checklist de calidad](docs/checklist-calidad.md)
+- [Backlog priorizado](docs/backlog.md)
 
-Se requiere Node.js 20 o posterior.
+## Ejecutar y compilar
+
+Usa Node.js 20.19 o posterior dentro de la rama 20, o Node.js 22.12 o posterior. En la raíz del repositorio, copia `.env.example` a `.env` y configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con la URL del proyecto y su clave publicable. Estas dos variables se incluyen en el cliente. Mantén las claves administrativas y demás secretos fuera de las variables `VITE_*`.
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run build
-npm run preview
-npm run lint
-npm test
 ```
 
-El servidor de desarrollo y el build usan la base `/descubre-cochabamba-react/`; abre `http://localhost:5173/descubre-cochabamba-react/` en local. El build genera `dist/404.html` como fallback para abrir o recargar rutas internas en GitHub Pages.
+Abre [el sitio local](http://localhost:5173/descubre-cochabamba-react/). Para generar y revisar el sitio de producción, ejecuta:
 
-## Vistas
+```bash
+npm run build
+npm run preview
+```
 
-- `/`: inicio con destinos, recomendaciones, planificador y reservas.
-- `/lugares`: búsqueda, categorías y destinos.
-- `/categorias`: filtros y destinos.
-- `/planifica`: recomendaciones y recorrido.
-- `/reservas`: formulario de reserva.
-- Cualquier otra ruta muestra la vista de página no encontrada.
+Vite genera `dist/` con la base `/descubre-cochabamba-react/`. También genera `dist/404.html` para que GitHub Pages cargue la aplicación al abrir una ruta interna directamente.
 
-## Estructura de `src`
+## Flujo de uso
 
-- `App.jsx`: navegación, estado compartido y composición de las vistas.
-- `components/`: componentes de interfaz como tarjetas de destinos, modal, reservas y página no encontrada.
-- `data/places.js`: destinos, categorías, rutas recomendadas y utilidades de almacenamiento.
-- `App.css`: estilos globales de la aplicación.
-- `main.jsx`: punto de entrada de React.
+1. En **Lugares**, busca un destino o filtra por categoría, abre su ficha y agrégalo a **Mi recorrido**.
+2. En **Reservas** se muestran todos los campos. Si visitas el sitio sin sesión, pulsar el formulario abre **Iniciar sesión**.
+3. Tras iniciar sesión, elige un destino y completa la solicitud. La confirmación muestra el código y la sección **Mi cuenta** muestra el historial.
+4. En **Iniciar sesión** puedes mostrar u ocultar la contraseña y solicitar un enlace de recuperación por correo.
 
 ## Despliegue
 
-El workflow `.github/workflows/deploy.yml` compila y publica `dist` al hacer push a `main` o mediante ejecución manual. En **Settings → Pages**, selecciona **GitHub Actions** como fuente de despliegue. No se requiere modificar archivos de `.docs/Legacy`.
+En **Settings → Pages**, selecciona **GitHub Actions** como fuente. En las variables de Actions configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. El flujo [Deploy to GitHub Pages](.github/workflows/deploy.yml) ejecuta `npm ci`, compila y publica `dist/` con cada cambio en `main`. También se puede ejecutar manualmente.
+
+En Supabase Auth habilita el proveedor de correo y autoriza la URL base del sitio, con la barra final, para los enlaces de confirmación y recuperación. Autoriza también la URL local si vas a probar el correo desde desarrollo. Las migraciones están en [`supabase/migrations/`](supabase/migrations/) y la configuración se amplía en [SUPABASE_SETUP.md](SUPABASE_SETUP.md).

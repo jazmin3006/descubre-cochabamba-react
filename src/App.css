@@ -9,8 +9,9 @@
   --green2: #236c59;
   --cream: #f7f3e9;
   --gold: #d9a441;
+  --gold-text: #805915;
   --ink: #17302a;
-  --muted: #68756f;
+  --muted: #5e6c66;
   --white: #fff;
   --line: #dbe2de;
 }
@@ -119,10 +120,14 @@ select {
 
 .eyebrow {
   margin-bottom: 10px;
-  color: var(--gold);
+  color: var(--gold-text);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 3px;
+}
+
+.hero .eyebrow {
+  color: #e7c77e;
 }
 
 .hero h1 {
@@ -470,7 +475,7 @@ select {
 }
 
 .recommend-grid span {
-  color: var(--gold);
+  color: var(--gold-text);
   font-size: 12px;
   font-weight: 900;
 }
@@ -508,7 +513,7 @@ select {
   color: #e7c77e;
 }
 
-.planner p:not(.eyebrow) {
+.planner-copy p:not(.eyebrow) {
   color: #dfeae5;
 }
 
