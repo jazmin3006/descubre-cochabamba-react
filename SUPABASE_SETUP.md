@@ -51,6 +51,16 @@ Abrir **Mi cuenta**, registrarse con un correo propio de prueba, confirmar el co
 
 Para una evaluación con fecha fija, prepara una cuenta de prueba dedicada, comprueba su acceso desde una ventana privada y entrega sus datos por un canal privado. Así el evaluador puede pulsar **Iniciar sesión** y probar las reservas sin solicitar un correo durante la evaluación. Consulta la [guía de correo de Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
 
+### Inicio de sesión con Google
+
+1. En [Google Auth Platform](https://console.cloud.google.com/auth/overview), configura la marca y la audiencia. Para una evaluación con la aplicación en modo de prueba, agrega las cuentas de Google autorizadas en **Audience → Test users**.
+2. Crea un cliente OAuth de tipo **Web application**. Usa `https://jazmin3006.github.io` como origen autorizado y `https://hpzyghhkipewskznkpil.supabase.co/auth/v1/callback` como URI de redirección autorizada.
+3. En **Supabase → Authentication → Sign In / Providers → Google**, habilita el proveedor y guarda el identificador y el secreto del cliente. El secreto queda en Supabase.
+4. En **Supabase → Authentication → URL Configuration**, autoriza `https://jazmin3006.github.io/descubre-cochabamba-react/?acceso=google` además de la URL base.
+5. Cuando el proveedor esté habilitado, crea la variable de GitHub Actions `VITE_GOOGLE_SIGN_IN=true`, despliega el sitio y prueba que **Continuar con Google** abre Reservas al volver.
+
+Consulta los requisitos de audiencia y permisos en la [guía de Google para Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+
 ## Archivos modificados
 
 - `src/App.jsx` y `src/components/AccountSection.jsx` integran navegación, sesión e historial.

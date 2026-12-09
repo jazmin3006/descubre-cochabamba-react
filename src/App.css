@@ -692,6 +692,13 @@ select {
   margin-top: 14px;
 }
 
+.account-google {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
 .form-error {
   min-height: 0;
   color: #a33b32;

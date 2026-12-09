@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import AccountSection from './components/AccountSection.jsx'
 import BookingSection from './components/BookingSection.jsx'
@@ -40,7 +40,8 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [authState, setAuthState] = useState({ ready: false, session: null, error: '' })
   const [recoveringPassword, setRecoveringPassword] = useState(false)
-  const isHomePage = location.pathname === '/' && !recoveringPassword
+  const returningFromGoogle = location.pathname === '/' && new URLSearchParams(location.search).get('acceso') === 'google'
+  const isHomePage = location.pathname === '/' && !recoveringPassword && !returningFromGoogle
   const plannerRef = useRef(null)
   const searchRef = useRef(null)
   const resultsHeadingRef = useRef(null)
@@ -264,6 +265,10 @@ function App() {
         {recoveringPassword ? (
           <AccountSection session={authState.session} ready={authState.ready} authError={authState.error}
             recoveringPassword onPasswordUpdated={() => setRecoveringPassword(false)} />
+        ) : returningFromGoogle ? (
+          !authState.ready ? <p className="section" role="status">Comprobando inicio de sesión con Google…</p>
+            : authState.session ? <Navigate to="/reservas" replace />
+              : <Navigate to="/cuenta" replace state={{ googleSignInFailed: true }} />
         ) : <Routes>
           <Route path="/" element={<>{categoriesSection}{placesSection}{recommendationsSection}{plannerSection}<BookingSection key={authState.session?.user.id} destinations={catalog} signedIn={Boolean(authState.session)} authReady={authState.ready} catalogLoading={catalogLoading} /></>} />
           <Route path="/lugares" element={<>{categoriesSection}{placesSection}</>} />

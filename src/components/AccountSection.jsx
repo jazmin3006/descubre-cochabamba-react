@@ -118,6 +118,23 @@ export default function AccountSection({ session, ready, authError, recoveringPa
     }
   }
 
+  async function signInWithGoogle() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const redirect = new URL(import.meta.env.BASE_URL, window.location.origin)
+      redirect.searchParams.set('acceso', 'google')
+      const { error } = await getSupabaseClient().auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: redirect.href, queryParams: { prompt: 'select_account' } },
+      })
+      if (error) throw error
+    } catch {
+      setMessage('No pudimos abrir Google. Inténtalo de nuevo.')
+      setBusy(false)
+    }
+  }
+
   async function signOut() {
     setBusy(true)
     setMessage('')
@@ -156,6 +173,14 @@ export default function AccountSection({ session, ready, authError, recoveringPa
           </div>
         ) : (
           <form className="booking-form" onSubmit={forgotPassword || recoveringPassword ? recoverPassword : submit}>
+            {import.meta.env.VITE_GOOGLE_SIGN_IN === 'true' && !register && !forgotPassword && !recoveringPassword && (
+              <div className="account-google">
+                {state?.googleSignInFailed && <p role="status">No se completó el inicio de sesión con Google. Puedes intentarlo de nuevo.</p>}
+                <button className="btn secondary" type="button" disabled={busy} onClick={signInWithGoogle}>
+                  Continuar con Google
+                </button>
+              </div>
+            )}
             <div className="form-grid">
               {!recoveringPassword && <div className="field"><label htmlFor="accountEmail">Correo electrónico</label><input id="accountEmail" name="email" type="email" autoComplete={forgotPassword ? 'email' : 'username'} required /></div>}
               {!forgotPassword && (
