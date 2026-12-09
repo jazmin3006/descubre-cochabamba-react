@@ -9,7 +9,7 @@ Aplicación turística con React, Vite y Supabase. Permite explorar destinos, ar
 
 ## Ejecutar y compilar
 
-Usa Node.js 20.19 o posterior dentro de la rama 20, o Node.js 22.12 o posterior. En la raíz del repositorio, copia `.env.example` a `.env` y configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con la URL del proyecto y su clave publicable. Estas dos variables se incluyen en el cliente. Mantén las claves administrativas y demás secretos fuera de las variables `VITE_*`.
+Usa Node.js 22.12 o posterior. En la raíz del repositorio, copia `.env.example` a `.env` y configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con la URL del proyecto y su clave publicable. Estas dos variables se incluyen en el cliente. Mantén las claves administrativas y demás secretos fuera de las variables `VITE_*`.
 
 ```bash
 npm ci
