@@ -43,6 +43,7 @@ function App() {
   const isHomePage = location.pathname === '/' && !recoveringPassword
   const plannerRef = useRef(null)
   const searchRef = useRef(null)
+  const resultsHeadingRef = useRef(null)
   const closeModal = useCallback(() => setSelectedPlace(null), [])
 
   useEffect(() => {
@@ -105,6 +106,14 @@ function App() {
     })
   }, [activeCategory, search, catalog])
 
+  function selectCategory(category) {
+    setActiveCategory(category)
+    setNotice('')
+    const heading = resultsHeadingRef.current
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   function addToRoute(name) {
     if (route.includes(name)) {
       setNotice('Ese destino ya está en tu recorrido.')
@@ -134,7 +143,9 @@ function App() {
 
   const resultCount = filteredPlaces.length
   const resultLabel = resultCount === 1 ? 'destino encontrado' : 'destinos encontrados'
-  const resultMessage = notice || (search.trim() ? `${resultCount} ${resultLabel}` : '')
+  const hasCategoryFilter = activeCategory !== 'Todos'
+  const categoryLabel = hasCategoryFilter ? ` en ${activeCategory}` : ''
+  const resultMessage = notice || (search.trim() || hasCategoryFilter ? `${resultCount} ${resultLabel}${categoryLabel}` : '')
   const showBookingHint = authState.ready && !authState.session
   const searchSection = (
     <section className="search-section" aria-label="Buscar destinos">
@@ -173,7 +184,7 @@ function App() {
             key={category}
             className={`category${activeCategory === category ? ' active' : ''}`}
             aria-pressed={activeCategory === category}
-            onClick={() => { setActiveCategory(category); setNotice('') }}
+            onClick={() => selectCategory(category)}
             type="button"
           >{category}</button>
         ))}
@@ -183,7 +194,7 @@ function App() {
   const placesSection = (
     <section className="section" id="lugares">
       <div className="section-heading">
-        <div><p className="eyebrow">PARA EMPEZAR</p><h2>Lugares destacados</h2><p>Explora destinos, consulta sus datos y agrégalos a tu recorrido.</p></div>
+        <div><p className="eyebrow">PARA EMPEZAR</p><h2 ref={resultsHeadingRef} className="results-heading" tabIndex={-1}>Lugares destacados</h2><p>Explora destinos, consulta sus datos y agrégalos a tu recorrido.</p></div>
       </div>
       {searchSection}
       {catalogLoading && <p className="search-message" aria-live="polite">Actualizando destinos desde Supabase...</p>}

@@ -250,6 +250,10 @@ select {
   gap: 10px;
 }
 
+.results-heading {
+  scroll-margin-top: 24px;
+}
+
 .category {
   border: 1px solid #d6ddd9;
   border-radius: 999px;
